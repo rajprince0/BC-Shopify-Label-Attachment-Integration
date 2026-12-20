@@ -1,0 +1,23 @@
+{
+    "id": "995ae719-a531-55b6-ad04-7597a350088e",
+    "name": "BCR Shopify Label Attachment Integration",
+    "publisher": "Business Central with Raj",
+    "version": "1.0.0.0",
+    "platform": "1.0.0.0",
+    "application": "26.0.0.0",
+    "runtime": "15.0",
+    "idRanges": [
+        {
+            "from": 60000,
+            "to": 80999
+        }
+    ],
+    "dependencies": [
+        {
+            "id": "ec255f57-31d0-4ca2-b751-f2fa7c745abb",
+            "name": "Shopify Connector",
+            "publisher": "Microsoft",
+            "version": "26.0.0.0"
+        }
+    ]
+}
