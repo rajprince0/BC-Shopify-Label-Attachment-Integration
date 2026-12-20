@@ -1,24 +1,58 @@
-# Shopify Integration
+# Shopify Label Attachment Integration
 
-Requires Microsoft Shopify Connector. Test an imported order with matching inventory locations and one with mixed locations. Attach a PDF named for the order number without its leading hash. Confirm the label indicator and posted shipment copy. Includes a read-only sales order API. External label retrieval and Power Automate flows are outside the AL source. Warehouse attachment copying is in the separate document sample.
+![Business Central](https://img.shields.io/badge/Dynamics_365-Business_Central-0078D4)
+![AL](https://img.shields.io/badge/Language-AL-00897B)
+![Version](https://img.shields.io/badge/BC-26.0+-blue)
+![Runtime](https://img.shields.io/badge/Runtime-15.0-green)
 
-## Sandbox review
+Connect a Shopify order number to its shipping label in Business Central and carry the matching PDF from the sales order to the posted sales shipment.
 
-Open this folder in VS Code. The manifest assumes BC 26 and runtime 15 because the source manifest was absent. Match versions and IDs to the sandbox, download symbols, build and verify event signatures, permissions and page controls. Test with synthetic data in a clean company. Source draft only, no AL compilation or runtime tests performed.
+## Build and installation
 
-Use one sample at a time. Some projects intentionally include the same supporting objects. Avoid installing over any existing application. Check redistribution rights for all adapted material before publication. No license is assumed.
+[Application manifest](app.json) · [AL source](src) · [Report an issue](https://github.com/rajprince0/BC-Shopify-Label-Attachment-Integration/issues)
 
-## Object inventory
+1. Open the folder containing `app.json` in VS Code with the AL Language extension. The manifest targets Business Central 26.0 and AL runtime 15.0. Microsoft Shopify Connector 26.0.0.0 is a declared dependency.
+2. Configure your local sandbox connection, run **AL: Download Symbols** and build with **Ctrl+Shift+B**. Keep tenant details, credentials and generated packages out of Git.
+3. Check for conflicting object and field IDs before publishing to an isolated sandbox. Assign the required permissions and use sample data.
 
-The sample permission set covers custom objects only. Existing Business Central permissions still apply. Review access to posting, email and update reports before assignment. Rebate setup data is read-only in this permission set.
+## Business scenario
 
-| Type | ID | Name |
-|---|---:|---|
-| codeunit | 60525 | BCR Shopify Event Subscriber |
-| codeunit | 60526 | BCR Shopify Label Copy |
-| pageextension | 60529 | BCR Label 60529 |
-| pageextension | 60538 | BCR Label 60538 |
-| page | 60550 | BCRShopifySalesOrderHeader |
-| tableextension | 60529 | BCR Label 60529 |
-| tableextension | 60538 | BCR Label 60538 |
-| permissionset | 60912 | BCR SI 60912 |
+The fulfilment team needs to see whether a label is available before shipping. After posting, customer service needs to find the same PDF on the shipment.
+
+## From order import to shipment
+
+1. Import a sales order using the **Microsoft Shopify Connector**. The extension copies the Shopify order number into **External Document No.**
+2. If the header location is blank, the import logic checks whether the qualifying lines share a location. Review mixed or missing locations separately.
+3. Upload the shipping label to the sales order header. Use the Shopify order number without its leading hash as the PDF filename.
+4. Check the label indicator on the sales order. Post a test shipment and open its attachments to verify the PDF.
+
+| Shopify order number | Expected file | Example mismatch |
+| --- | --- | --- |
+| #1042 | `1042.pdf` | `1042-label.pdf` |
+| #WEB-77 | `WEB-77.pdf` | `WEB-78.pdf` |
+
+## Integration details
+
+The AL project includes import event subscribers, label matching, shipment copying, page and table extensions, and a read-only sales order API.
+
+| API property | Value |
+| --- | --- |
+| Publisher | BCR |
+| Group | apiShopify |
+| Version | v1.0 |
+| Entity set | shopifySalesOrderHeaders |
+
+Provide your own label retrieval and upload process. No Power Automate flow export is included.
+
+## Sandbox checks
+
+Test matching and mismatched filenames, missing PDFs, an order with mixed locations and a partial shipment. Open the copied file to confirm it belongs to the correct order.
+
+For warehouse attachments, see [Azure Blob Attachment Offload](https://github.com/rajprince0/BC-Azure-Blob-Attachment-Offload). Both projects include posted-label handling. Review the overlapping subscribers before combining them.
+
+## Author and resources
+
+**Rajesh Gan** · Microsoft Certified Trainer (MCT)  
+[Business Central with Raj](https://businesscentralwithraj.com/) · [More AL projects](https://github.com/rajprince0?tab=repositories) · [Business Central documentation](https://learn.microsoft.com/dynamics365/business-central/)
+
+This educational sample requires validation against your Business Central version, installed extensions and business rules. The checks above are suggested tests, not a record of completed testing.
